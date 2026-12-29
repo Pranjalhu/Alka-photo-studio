@@ -1,0 +1,21 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { getSettings } from '@/lib/settings';
+import { albumUrl } from '@/lib/links';
+import { withRef } from '@/lib/tg';
+import { ipOf, isBot, limiter } from '@/lib/http';
+import { recordClick } from '@/lib/stats';
+import { liveClick } from '@/lib/live';
+
+export const dynamic = 'force-dynamic';
+const limited = limiter('album', 600, 60_000);
+const H = { 'Cache-Control': 'no-store, max-age=0', 'X-Robots-Tag': 'noindex' };
+
+// Album card click → count (as album:<id>) → redirect
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const s = getSettings(), a = s.collages.items.find((x) => x.id === id);
+  const url = a ? albumUrl(s, a) : '';
+  if (!a || !url) return new NextResponse(null, { status: 302, headers: { ...H, Location: '/' } });
+  if (!isBot(req) && !limited(ipOf(req))) { recordClick('album:' + a.id); liveClick('album:' + a.id); }
+  return new NextResponse(null, { status: 302, headers: { ...H, Location: withRef(url, req.nextUrl.searchParams.get('r')) } });
+}
