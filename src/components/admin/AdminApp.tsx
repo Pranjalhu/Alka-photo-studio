@@ -159,10 +159,10 @@ export default function AdminApp() {
             <Card title="Upar ka photo slider">
               <Text label="Badi heading (pehli screen par)" value={s.top.label} onChange={(v) => up((d) => { d.top.label = v; })} />
               <Text label="Neeche scroll karne ka ishara (khali = band)" value={s.top.cue} onChange={(v) => up((d) => { d.top.cue = v; })} />
-              <Hint>Pehli photo page khulte hi bade lens mein dikhti hai, baaki har 3 second mein apne aap aati hain. 4 se 6 photos best hain (max 9). Saaf aur badi photo lagayein. Jo photo ad mein hai wahi pehle rakhein. Chehra apne aap beech mein set hota hai.</Hint>
+              <Hint>Jo photo ad mein hai wahi Photo 1 rakhein, page khulte hi wahi badi dikhti hai. Baaki har 3 second mein apne aap aati hain. 4 se 6 photos best hain (max 9). Khadi photo lagayein, kam se kam 1080 x 1350, WhatsApp wali nahi.</Hint>
               {s.top.photos.map((p, i) => (
                 <div key={i}>
-                  <ImageField label={`Photo ${i + 1}${i === 0 ? ' (sabse pehle)' : ''}`} value={p} max={1200} onChange={(v) => up((d) => { d.top.photos[i] = v; })} {...img} />
+                  <ImageField label={`Photo ${i + 1}${i === 0 ? ' (sabse pehle)' : ''}`} value={p} max={2000} onChange={(v) => up((d) => { d.top.photos[i] = v; })} {...img} />
                   <div className="flex gap-1.5 mt-1.5"><MoveDel onUp={() => up((d) => move(d.top.photos, i, -1))} onDown={() => up((d) => move(d.top.photos, i, 1))} onDel={() => up((d) => { d.top.photos.splice(i, 1); })} /></div>
                 </div>
               ))}

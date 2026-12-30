@@ -1,5 +1,5 @@
 import type { Settings } from '../types';
-import { esc, safeUrl, uploadBase } from '../safe';
+import { esc, safeUrl, uploadBase, imgUrl } from '../safe';
 import { ICONS } from '../icon-data';
 import { cutName } from '../images';
 import { POLICIES } from './policies';
@@ -12,9 +12,9 @@ export function pic(src: string, o: PicOpts): string {
   const base = o.cut || uploadBase(src), alt = esc(o.alt || '');
   const how = { now: ' fetchpriority="high"', soon: ' fetchpriority="low"', lazy: ' loading="lazy"', later: '' }[o.load || 'lazy'];
   if (!base) { const u = esc(safeUrl(src)); return u === '#' ? '' : `<img src="${u}" alt="${alt}" decoding="async" loading="${o.load === 'now' ? 'eager' : 'lazy'}">`; }
-  const set = (ext: string) => o.widths.map((w) => `/img/${w}/${base}.${ext} ${w}w`).join(', ');
+  const set = (ext: string) => o.widths.map((w) => `${imgUrl(w, base, ext)} ${w}w`).join(', ');
   const d = o.load === 'later' ? 'data-' : '';
-  const fallback = `/img/${o.widths[o.widths.length - 1]}/${base}.webp`;
+  const fallback = imgUrl(o.widths[o.widths.length - 1], base, 'webp');
   return `<picture><source type="image/avif" ${d}srcset="${set('avif')}" sizes="${o.sizes}"><img ${d}src="${fallback}" ${d}srcset="${set('webp')}" sizes="${o.sizes}" alt="${alt}" decoding="async"${o.pos ? ` style="object-position:${o.pos}"` : ''}${how}></picture>`;
 }
 

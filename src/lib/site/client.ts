@@ -10,16 +10,16 @@ function after(f,ms){if(D.readyState==='complete')setTimeout(f,ms);else W.addEve
 function send(u,b){try{if(navigator.sendBeacon&&navigator.sendBeacon(u,b?new Blob([b],{type:'text/plain'}):undefined))return}catch(e){}try{fetch(u,{method:'POST',body:b,keepalive:true})}catch(e){}}
 var hero=q('#hero'),st=q('#stg'),fr=st?st.querySelectorAll('.f'):[],N=fr.length,i=0,tm=0,seen=true;
 function show(e){var x=e.querySelectorAll('[data-srcset],[data-src]');for(var j=0;j<x.length;j++){var a=x[j],s=a.getAttribute('data-srcset'),u=a.getAttribute('data-src');if(s){a.setAttribute('srcset',s);a.removeAttribute('data-srcset')}if(u){a.setAttribute('src',u);a.removeAttribute('data-src')}}}
-var pg=q('.pg'),odd=0;
-function draw(){for(var k=0;k<N;k++){var o=(k-i+N)%N;fr[k].className='f'+(o===0?' a':o===1?' n':o===N-1?' p':'')}arm()}
-function go(d){i=(i+d+N)%N;draw()}
-function arm(){clearTimeout(tm);if(!(N>1&&seen&&D.visibilityState!=='hidden')){if(pg)pg.setAttribute('class','pg');return}
-odd=1-odd;if(pg)pg.setAttribute('class','pg '+(odd?'o':'e'));tm=setTimeout(function(){go(1)},3000)}
+var hb=st?st.querySelectorAll('.sg i'):[];
+function ready(k){var m=fr[k].querySelector('img');return m&&m.complete&&m.naturalWidth}
+function go(d){var t=(i+d+N)%N,back=N===2?i===1:d<0;if(!ready(t)){show(fr[t]);arm();return}i=t;st.className='stg '+(back?'bk':'fw');
+for(var k=0;k<N;k++){var o=(k-i+N)%N;fr[k].className='f'+(o===0?' a':N===2?(i===1?' p':' n'):o===1?' n':o===N-1?' p':'');if(hb[k])hb[k].className=k<=i?'on':''}arm()}
+function arm(){clearTimeout(tm);if(N>1&&seen&&D.visibilityState!=='hidden')tm=setTimeout(function(){go(1)},3000)}
 if(N>1){
 after(function(){for(var k=0;k<N;k++)show(fr[k])},150);
 var x0=null,mv=0;st.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;mv=0},{passive:true});
 st.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>30){mv=Date.now();go(d<0?1:-1)}},{passive:true});
-st.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.f'):null;if(!b||Date.now()-mv<500)return;for(var k=0;k<N;k++)if(fr[k]===b){i=k===i?(i+1)%N:k;draw();return}});
+st.addEventListener('click',function(){if(Date.now()-mv>500)go(1)});
 arm()}
 var sb=q('#sb'),en=q('#end'),v={};
 if('IntersectionObserver' in W){
@@ -33,8 +33,10 @@ var n=(k+1)%p.length,m=p[n].querySelector('img');if(!m||!m.complete||!m.naturalW
 for(var j=0;j<p.length;j++){p[j].className=j===n?'i on':'i';if(g[j])g[j].className=j<=n?'on':''}}
 if(cs.length&&'IntersectionObserver' in W){
 var co=new IntersectionObserver(function(r){for(var k=0;k<r.length;k++){var c=r[k].target,h=has(c);if(r[k].isIntersecting){show(c);if(h<0)on.push(c)}else if(h>=0)on.splice(h,1)}},{threshold:.35});
-for(var ci=0;ci<cs.length;ci++)co.observe(cs[ci]);
+var ce=new IntersectionObserver(function(r){for(var k=0;k<r.length;k++)if(r[k].isIntersecting){var x=r[k].target.querySelector('.i');if(x)show(x);ce.unobserve(r[k].target)}},{rootMargin:'900px 400px'});
+after(function(){for(var k=0;k<cs.length;k++){ce.observe(cs[k]);co.observe(cs[k])}},200);
 setInterval(function(){if(D.visibilityState!=='hidden')for(var k=0;k<on.length;k++)turn(on[k])},2600)}
+else for(var cj=0;cj<cs.length;cj++)show(cs[cj]);
 var sid=ss('as_sid');if(!sid||!/^[a-z0-9]{10}$/.test(sid)){sid=rnd(10);ss('as_sid',sid)}
 after(function(){send('/api/hit?s='+sid)},50);
 var pn=0,pt=setInterval(function(){if(D.visibilityState==='visible'){send('/api/ping?s='+sid);if(++pn>40)clearInterval(pt)}},25000);

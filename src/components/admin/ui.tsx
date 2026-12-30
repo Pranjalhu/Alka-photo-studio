@@ -173,8 +173,8 @@ export function ImageField({ label, value, onChange, max, onError, onInfo, all, 
   async function upload(f: File) {
     const fd = new FormData(); fd.append('file', f);
     setBusy(true); onInfo('Upload ho raha hai…');
-    try { const r = await api<{ url: string; focus: Focus | null }>('/upload' + (max ? `?max=${max}` : ''), { method: 'POST', body: fd }); onChange(r.url); if (r.focus) onFocus(uploadBase(r.url), r.focus);
-      if (r.focus?.z) onInfo('Chehra set ho gaya ✓ Ab Save dabayein'); else { setEdit(true); onError('Chehra apne aap nahi mila, photo par ungli se set karein'); } }
+    try { const r = await api<{ url: string; focus: Focus | null; width: number }>('/upload' + (max ? `?max=${max}` : ''), { method: 'POST', body: fd }); onChange(r.url); if (r.focus) onFocus(uploadBase(r.url), r.focus);
+      if (r.focus?.z && max && max >= 1600 && r.width < 900) onError(`Photo chhoti hai (${r.width} px), badi dikhane par dhundhli lagegi. 1080 px ya badi photo daalein.`); else if (r.focus?.z) onInfo('Chehra set ho gaya ✓ Ab Save dabayein'); else { setEdit(true); onError('Chehra apne aap nahi mila, photo par ungli se set karein'); } }
     catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   }
   return (

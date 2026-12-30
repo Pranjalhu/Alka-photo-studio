@@ -19,13 +19,13 @@ export async function POST(req: NextRequest) {
   if (file.size > MAX) return json({ error: 'Photo 15 MB se badi hai' }, 413);
   const max = Math.min(Math.max(Number(req.nextUrl.searchParams.get('max')) || 1400, 200), 2000);
   try {
-    const buf = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 80e6 }).rotate()
-      .resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+    const { data: buf, info } = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 80e6 }).rotate()
+      .resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true }).webp({ quality: 90 }).toBuffer({ resolveWithObject: true });
     const name = Date.now().toString(36) + crypto.randomBytes(4).toString('hex') + '.webp';
     atomicWrite(path.join(UPLOAD_DIR, name), buf);
     let focus = null;
     try { focus = await findFace(buf); } catch (e) { console.error('face search failed', (e as Error).message); }
-    return json({ url: '/uploads/' + name, focus });
+    return json({ url: '/uploads/' + name, focus, width: info.width });
   } catch {
     return json({ error: 'Ye file image nahi lag rahi' }, 400);
   }
