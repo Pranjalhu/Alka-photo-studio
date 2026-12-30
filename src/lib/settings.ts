@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { DATA_DIR, atomicWrite } from './paths';
 import { DEFAULTS } from './defaults';
-import type { Settings, Btn, Album, ButtonStyle, Focus } from './types';
+import type { Settings, Btn, Album, ButtonStyle, Focus, Place } from './types';
 import { ICONS } from './icon-data';
 import { single } from './single';
 
@@ -26,6 +26,7 @@ function uniq<T extends { id: string }>(items: T[]) {
   for (const x of items) { let v = x.id || crypto.randomBytes(4).toString('hex'); while (seen.has(v)) v += '-' + crypto.randomBytes(2).toString('hex'); seen.add(v); x.id = v; }
   return items;
 }
+const PLACES: Place[] = ['top', 'mid', 'end'];
 const STYLES: ButtonStyle[] = ['lime', 'teal', 'light'];
 const num = (v: unknown, a: number, b: number) => (typeof v === 'number' && v >= a && v <= b ? Math.round(v * 1000) / 1000 : null);
 function focus(v: unknown): Record<string, Focus> {
@@ -37,9 +38,21 @@ function focus(v: unknown): Record<string, Focus> {
   return out;
 }
 
+// An album without its own link opens the Free Demo link (links.ts)
+function album(a0: unknown): Album {
+  const a = obj(a0);
+  return { id: id(a.id, 12), title: str(a.title, '', 120), badge: str(a.badge, '', 40), text: str(a.text, '', 300), url: str(a.url, '', 1000).trim(), images: list(a.images, [], 3).map((x) => str(x, '', 1000).trim()) };
+}
+
 export function normalize(input: unknown): Settings {
   const s = obj(input), D = DEFAULTS;
   const th = obj(s.theme), br = obj(s.brand), of = obj(s.offer), tp = obj(s.top), co = obj(s.collages), he = obj(s.hero), sv = obj(s.services), sp = obj(s.steps), fq = obj(s.faq), bc = obj(s.bottomCta), pr = obj(s.pricing), ft = obj(s.footer), tr = obj(s.tracking);
+  const first = list(co.items, D.collages.items, 30).map(album);
+  const sliders = uniq(list(s.sliders, D.sliders, 12).map((x0) => {
+    const x = obj(x0);
+    return { id: id(x.id, 12), enabled: bool(x.enabled, true), title: str(x.title, '', 60), place: PLACES.includes(x.place as Place) ? (x.place as Place) : 'top', items: list(x.items, [], 30).map(album) };
+  }));
+  uniq([...first, ...sliders.flatMap((x) => x.items)]); // one album id is never used twice on the page
   return {
     theme: { lime: color(th.lime, D.theme.lime), teal: color(th.teal, D.theme.teal), dark: color(th.dark, D.theme.dark), light: color(th.light, D.theme.light) },
     brand: {
@@ -57,12 +70,9 @@ export function normalize(input: unknown): Settings {
     sticky: bool(s.sticky, true),
     collages: {
       enabled: bool(co.enabled, true), title: str(co.title, D.collages.title, 60), linkLabel: str(co.linkLabel, D.collages.linkLabel, 30) || D.collages.linkLabel,
-      items: uniq(list(co.items, D.collages.items, 30).map((a0): Album => {
-        const a = obj(a0);
-        // An album without its own link opens the Free Demo link (links.ts)
-        return { id: id(a.id, 12), title: str(a.title, '', 120), badge: str(a.badge, '', 40), text: str(a.text, '', 300), url: str(a.url, '', 1000).trim(), images: list(a.images, [], 3).map((x) => str(x, '', 1000).trim()) };
-      })),
+      items: first,
     },
+    sliders,
     hero: { enabled: bool(he.enabled, true), title: str(he.title, D.hero.title, 120), text: str(he.text, D.hero.text, 500) },
     services: { enabled: bool(sv.enabled, true), title: str(sv.title, D.services.title, 80), items: list(sv.items, D.services.items, 12).map((x0) => { const x = obj(x0); return { icon: icon(x.icon, 'fas fa-star'), title: str(x.title, '', 80), text: str(x.text, '', 300) }; }) },
     steps: { enabled: bool(sp.enabled, true), title: str(sp.title, D.steps.title, 80), items: list(sp.items, D.steps.items, 6).map((x0) => { const x = obj(x0); return { title: str(x.title, '', 80), text: str(x.text, '', 300) }; }) },

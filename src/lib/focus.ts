@@ -14,9 +14,15 @@ export function squareCut(f: Focus) {
   return { x: clamp(f.x - side / 2, 0, 1 - side), y: clamp(f.y * h + side * 0.05 - side / 2, 0, h - side), side };
 }
 
+/** Tall 4:5 cut for the album cards: face in the upper part, close enough to be seen well */
+export function tallCut(f: Focus) {
+  const h = 1 / f.r, w = Math.min(f.z ? Math.max(f.z * 3.2, 0.6) : 1, 1, h / 1.25), tall = w * 1.25;
+  return { x: clamp(f.x - w / 2, 0, 1 - w), y: clamp(f.y * h - tall * 0.38, 0, h - tall), w, h: tall };
+}
+
 const p3 = (v: number) => String(Math.round(clamp(v, 0, 0.999) * 1000)).padStart(3, '0');
 /** Goes into the file name of the cut photo, so a new face position is always a new address (never an old cached photo) */
-export const cutKey = (f: Focus) => `f${p3(f.x)}${p3(f.y)}${p3(f.z)}`;
+export const cutKey = (f: Focus, kind: 'f' | 'p' = 'f') => `${kind}${p3(f.x)}${p3(f.y)}${p3(f.z)}`;
 
 /** CSS object-position that keeps the face in view in a box of shape c (width / height); the face middle sits at height t */
 export function facePosition(f: Focus, c: number, t = 0.36) {

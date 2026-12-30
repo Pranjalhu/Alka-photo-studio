@@ -30,6 +30,7 @@ export const DEFAULTS: Settings = {
       { id: 'reels', title: 'Reels Edit Albums', badge: '', text: 'Photos aur video clips, reels edit karne ke liye. Lifetime access.', url: '', images: [P('green2'), P('mustard1'), P('black2')] },
     ],
   },
+  sliders: [],
   hero: { enabled: true, title: 'Ek baar kharido, lifetime access', text: 'Hamare shoot kiye hue photos aur short clips ke albums. Inhe apni reels edit karne mein use karein. *Plans ₹9 se ₹199 tak,* saare plans aur prices Telegram bot mein.' },
   services: {
     enabled: true, title: 'Album mein kya milta hai',

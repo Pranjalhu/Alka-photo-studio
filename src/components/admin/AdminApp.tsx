@@ -1,9 +1,10 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import type { Focus, Settings, Btn as Button } from '@/lib/types';
+import type { Album, Focus, Place, Settings, Btn as Button } from '@/lib/types';
 import {
   api, Btn, Card, Color, Hint, IconPick, ImageField, LoginError, MoveDel, Select, Text, Toggle, UrlField, GOOD_LINK, move,
 } from './ui';
+import { allAlbums } from '@/lib/links';
 import { LiveTab, StatsTab } from './Dashboards';
 import { SalesTab } from './SalesTab';
 
@@ -14,6 +15,29 @@ const TABS: [Tab, string][] = [
 ];
 const NO_SAVE: Tab[] = ['live', 'sales', 'stats', 'password'];
 const rid = () => Math.random().toString(36).slice(2, 8);
+const newAlbum = (): Album => ({ id: rid(), title: 'New Album', badge: '', text: '', url: '', images: ['', '', ''] });
+type ImgProps = Pick<Parameters<typeof ImageField>[0], 'onError' | 'onInfo' | 'all' | 'onFocus'>;
+
+/** Albums of one sliding line */
+function Albums({ items, edit, img }: { items: Album[]; edit: (fn: (list: Album[]) => void) => void; img: ImgProps }) {
+  return (
+    <>
+      {items.map((c, i) => (
+        <Card key={c.id} title={`Album ${i + 1}: ${c.title}`} right={<MoveDel onUp={() => edit((l) => move(l, i, -1))} onDown={() => edit((l) => move(l, i, 1))} onDel={() => edit((l) => { l.splice(i, 1); })} confirmText="Ye album hatayein?" />}>
+          <Text label="Naam" value={c.title} onChange={(v) => edit((l) => { l[i].title = v; })} />
+          <Text label="Badge (optional, jaise: New / Trending)" value={c.badge} onChange={(v) => edit((l) => { l[i].badge = v; })} />
+          <Text label="Description (optional)" area value={c.text} onChange={(v) => edit((l) => { l[i].text = v; })} />
+          <UrlField label="Link (khali chhodein to Free Demo wala link khulega)" value={c.url} test onChange={(v) => edit((l) => { l[i].url = v; })} />
+          {[0, 1, 2].map((k) => (
+            <ImageField key={k} label={`Photo ${k + 1}${k === 0 ? ' (sabse pehle)' : ''}`} value={c.images[k] || ''} max={1200}
+              onChange={(v) => edit((l) => { const im = l[i].images; while (im.length <= k) im.push(''); im[k] = v; })} {...img} />
+          ))}
+        </Card>
+      ))}
+      {items.length < 30 && <Btn onClick={() => edit((l) => { l.push(newAlbum()); })}>＋ Album jodo</Btn>}
+    </>
+  );
+}
 
 export default function AdminApp() {
   const [phase, setPhase] = useState<'loading' | 'login' | 'app'>('loading');
@@ -158,19 +182,21 @@ export default function AdminApp() {
               <Text label="Heading" value={s.collages.title} onChange={(v) => up((d) => { d.collages.title = v; })} />
               <Text label="Button ka text (jaise Free Demo)" value={s.collages.linkLabel} onChange={(v) => up((d) => { d.collages.linkLabel = v; })} />
             </Card>
-            {s.collages.items.map((c, i) => (
-              <Card key={c.id} title={`Album ${i + 1}: ${c.title}`} right={<MoveDel onUp={() => up((d) => move(d.collages.items, i, -1))} onDown={() => up((d) => move(d.collages.items, i, 1))} onDel={() => up((d) => { d.collages.items.splice(i, 1); })} confirmText="Ye album hatayein?" />}>
-                <Text label="Naam" value={c.title} onChange={(v) => up((d) => { d.collages.items[i].title = v; })} />
-                <Text label="Badge (optional, jaise: New / Trending)" value={c.badge} onChange={(v) => up((d) => { d.collages.items[i].badge = v; })} />
-                <Text label="Description (optional)" area value={c.text} onChange={(v) => up((d) => { d.collages.items[i].text = v; })} />
-                <UrlField label="Link (khali chhodein to Free Demo wala link khulega)" value={c.url} test onChange={(v) => up((d) => { d.collages.items[i].url = v; })} />
-                {[0, 1, 2].map((k) => (
-                  <ImageField key={k} label={`Photo ${k + 1}${k === 0 ? ' (badi)' : ''}`} value={c.images[k] || ''} max={1200}
-                    onChange={(v) => up((d) => { const im = d.collages.items[i].images; while (im.length <= k) im.push(''); im[k] = v; })} {...img} />
-                ))}
-              </Card>
+            <Albums items={s.collages.items} edit={(fn) => up((d) => fn(d.collages.items))} img={img} />
+            <h2 className="mt-8 mb-2 text-lg font-bold text-gold">Aur sliding lines</h2>
+            <Hint>Yahan se site par aur sliding albums jodein, jitne chahein (12 tak). Har line ka apna naam aur apne albums honge.</Hint>
+            {s.sliders.map((x, n) => (
+              <div key={x.id} className="mt-4 rounded-2xl border border-[#3a3f16] p-2.5">
+                <Card title={`Line ${n + 2}: ${x.title || 'bina naam'}`} right={<MoveDel onUp={() => up((d) => move(d.sliders, n, -1))} onDown={() => up((d) => move(d.sliders, n, 1))} onDel={() => up((d) => { d.sliders.splice(n, 1); })} confirmText="Ye poori line aur iske albums hatayein?" />}>
+                  <Toggle label="Dikhao" value={x.enabled} onChange={(v) => up((d) => { d.sliders[n].enabled = v; })} />
+                  <Text label="Heading" value={x.title} onChange={(v) => up((d) => { d.sliders[n].title = v; })} />
+                  <Select label="Page par kahan dikhe" value={x.place} onChange={(v) => up((d) => { d.sliders[n].place = v as Place; })}
+                    options={[['top', 'Pehli album line ke theek neeche'], ['mid', '"Album mein kya milta hai" ke baad'], ['end', 'Sawaal (FAQ) ke baad']]} />
+                </Card>
+                <Albums items={x.items} edit={(fn) => up((d) => fn(d.sliders[n].items))} img={img} />
+              </div>
             ))}
-            <Btn onClick={() => up((d) => { d.collages.items.push({ id: rid(), title: 'New Album', badge: '', text: '', url: '', images: ['', '', ''] }); })}>＋ Album jodo</Btn>
+            {s.sliders.length < 12 && <div className="mt-4"><Btn onClick={() => up((d) => { d.sliders.push({ id: rid(), enabled: true, title: 'Naye Albums', place: 'top', items: [newAlbum()] }); })}>＋ Nayi sliding line jodo</Btn></div>}
           </>
         )}
 
@@ -323,7 +349,7 @@ function BotLink({ onSet, toast }: { onSet: (v: string) => void; toast: (m: stri
 }
 
 function BadLinkWarn({ s }: { s: Settings }) {
-  const bad = s.buttons.filter((b) => b.enabled && b.url.trim() && !GOOD_LINK.test(b.url.trim())).length + s.collages.items.filter((c) => c.url && !GOOD_LINK.test(c.url.trim())).length;
+  const bad = s.buttons.filter((b) => b.enabled && b.url.trim() && !GOOD_LINK.test(b.url.trim())).length + allAlbums(s).filter((c) => c.url && !GOOD_LINK.test(c.url.trim())).length;
   if (!bad) return null;
   return <div className="fixed bottom-[68px] inset-x-0 text-center text-xs text-[#ff8a8a] z-30">⚠ {bad} link sahi nahi hai — wo button/album sahi jagah nahi khulega</div>;
 }

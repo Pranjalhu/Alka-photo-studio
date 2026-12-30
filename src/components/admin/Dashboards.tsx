@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import type { Bucket, DayStats, LiveSnapshot, Settings } from '@/lib/types';
+import { allAlbums } from '@/lib/links';
 import { api, Btn, Card, Hint, LoginError } from './ui';
 
 type Stats = { today: string; days: Record<string, DayStats> };
@@ -10,11 +11,11 @@ const hhmm = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit'
 const ago = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s} sec pehle` : s < 3600 ? `${Math.floor(s / 60)} min pehle` : `${Math.floor(s / 3600)} ghante pehle`; };
 
 export function clickName(s: Settings, id: string) {
-  if (id.startsWith('album:')) { const a = s.collages.items.find((x) => 'album:' + x.id === id); return '📁 ' + (a ? a.title : 'Album (hata diya)'); }
+  if (id.startsWith('album:')) { const a = allAlbums(s).find((x) => 'album:' + x.id === id); return '📁 ' + (a ? a.title : 'Album (hata diya)'); }
   const b = s.buttons.find((x) => x.id === id);
   return b ? '🔘 ' + b.label : `${id} (hata diya)`;
 }
-const allIds = (s: Settings, extra: string[]) => [...new Set([...s.buttons.filter((b) => b.enabled).map((b) => b.id), ...s.collages.items.map((a) => 'album:' + a.id), ...extra])];
+const allIds = (s: Settings, extra: string[]) => [...new Set([...s.buttons.filter((b) => b.enabled).map((b) => b.id), ...allAlbums(s).map((a) => 'album:' + a.id), ...extra])];
 
 function usePoll<T>(fn: () => Promise<T>, ms: number, onLogin: () => void) {
   const [data, setData] = useState<T | null>(null);

@@ -1,6 +1,9 @@
 export type ButtonStyle = 'lime' | 'teal' | 'light';
 export interface Btn { id: string; enabled: boolean; label: string; sub: string; url: string; icon: string; style: ButtonStyle }
 export interface Album { id: string; title: string; badge: string; text: string; url: string; images: string[] }
+/** One more sliding line of albums, besides the first one (collages) */
+export type Place = 'top' | 'mid' | 'end';
+export interface Slider { id: string; enabled: boolean; title: string; place: Place; items: Album[] }
 export interface Item { icon: string; title: string; text: string }
 export interface Step { title: string; text: string }
 export interface Faq { q: string; a: string }
@@ -15,6 +18,7 @@ export interface Settings {
   buttons: Btn[];
   sticky: boolean;
   collages: { enabled: boolean; title: string; linkLabel: string; items: Album[] };
+  sliders: Slider[];
   hero: { enabled: boolean; title: string; text: string };
   services: { enabled: boolean; title: string; items: Item[] };
   steps: { enabled: boolean; title: string; items: Step[] };

@@ -26,6 +26,15 @@ if('IntersectionObserver' in W){
 var io=new IntersectionObserver(function(r){for(var k=0;k<r.length;k++)v[r[k].target.id||'bt']=r[k].isIntersecting;
 var s=v.hero!==false;if(s!==seen){seen=s;hero.classList.toggle('z',!seen);arm()}if(sb)sb.classList.toggle('on',v.bt===false&&!v.end)},{threshold:.1});
 var bt=q('.hero .bt');io.observe(hero);if(bt)io.observe(bt);if(en)io.observe(en)}
+var cs=D.querySelectorAll('.c'),on=[];
+function has(c){for(var k=0;k<on.length;k++)if(on[k]===c)return k;return -1}
+function turn(c){var p=c.querySelectorAll('.i'),g=c.querySelectorAll('.sg i'),k=0;if(p.length<2)return;while(k<p.length&&!/ on/.test(p[k].className))k++;
+var n=(k+1)%p.length,m=p[n].querySelector('img');if(!m||!m.complete||!m.naturalWidth)return;
+for(var j=0;j<p.length;j++){p[j].className=j===n?'i on':'i';if(g[j])g[j].className=j<=n?'on':''}}
+if(cs.length&&'IntersectionObserver' in W){
+var co=new IntersectionObserver(function(r){for(var k=0;k<r.length;k++){var c=r[k].target,h=has(c);if(r[k].isIntersecting){show(c);if(h<0)on.push(c)}else if(h>=0)on.splice(h,1)}},{threshold:.35});
+for(var ci=0;ci<cs.length;ci++)co.observe(cs[ci]);
+setInterval(function(){if(D.visibilityState!=='hidden')for(var k=0;k<on.length;k++)turn(on[k])},2600)}
 var sid=ss('as_sid');if(!sid||!/^[a-z0-9]{10}$/.test(sid)){sid=rnd(10);ss('as_sid',sid)}
 after(function(){send('/api/hit?s='+sid)},50);
 var pn=0,pt=setInterval(function(){if(D.visibilityState==='visible'){send('/api/ping?s='+sid);if(++pn>40)clearInterval(pt)}},25000);

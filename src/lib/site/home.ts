@@ -1,8 +1,8 @@
-import type { Btn, Settings } from '../types';
+import type { Album, Btn, Place, Settings } from '../types';
 import { esc, uploadBase } from '../safe';
 import { tgTarget } from '../tg';
 import { albumUrl } from '../links';
-import { cutName } from '../images';
+import { ALBUM_W, cutName } from '../images';
 import { facePosition, focusOf } from '../focus';
 import { homeCss } from './css';
 import { icon, pic, ring, wordmark, footer, page } from './parts';
@@ -25,11 +25,17 @@ export function renderHome(s: Settings) {
   const cue = s.top.cue ? `<a class="cue" href="#albums"><span>${esc(s.top.cue)}</span><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7 7-7"/><path d="M5 16l7 7 7-7"/></svg></a>` : '';
   const hero = `<header class="hero" id="hero"><div class="w"><div class="top br">${ring(s)}${wordmark(s)}</div><div class="hg">${stage}<div class="of"><h1>${esc(s.top.label)}</h1>${price}</div>${buttons(btns)}</div>${cue}</div></header>`;
 
-  const albums = s.collages.items;
-  const cards = s.collages.enabled && albums.length ? `<section id="albums"><div class="w"><h2>${esc(s.collages.title)}</h2><div class="al">${albums.map((a) => {
+  // Sliding line of tall album cards. The photos of a card change by themselves while it is on screen (client.ts).
+  const card = (a: Album) => {
     const im = a.images.filter(Boolean);
-    return `<a class="ac" ${link('album', a.id, albumUrl(s, a))}>${a.badge ? `<span class="bg">${esc(a.badge)}</span>` : ''}${im.length ? `<div class="ph${im.length < 3 ? ' n' + im.length : ''}">${im.map((p, k) => `<div>${k ? pic(p, { widths: [240, 360], sizes: '130px', alt: '', cut: cutName(s, p) }) : pic(p, { widths: [360, 480, 720], sizes: im.length > 1 ? '(max-width:819px) 55vw,200px' : '(max-width:819px) 90vw,340px', alt: a.title, pos: face(p, im.length > 1 ? 0.69 : 1.15) })}</div>`).join('')}</div>` : ''}<div class="tx"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="go">${esc(s.collages.linkLabel)} <span aria-hidden="true">→</span></div></div></a>`;
-  }).join('')}</div></div></section>` : '<span id="albums"></span>';
+    return `<a class="c" ${link('album', a.id, albumUrl(s, a))}>${im.length ? `<div class="cp">${im.map((p, k) => `<div class="i${k ? '' : ' on'}">${pic(p, { widths: ALBUM_W, sizes: '296px', alt: k ? '' : a.title, load: k ? 'later' : 'lazy', cut: cutName(s, p, 'p') })}</div>`).join('')}</div>${im.length > 1 ? `<div class="sg" aria-hidden="true">${im.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}` : ''}${a.badge ? `<span class="bg">${esc(a.badge)}</span>` : ''}<div class="tx"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="cta">${esc(s.collages.linkLabel)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div></div></a>`;
+  };
+  const line = (title: string, all: Album[], anchor = '') => {
+    const items = all.filter((a) => a.title || a.images.some(Boolean));
+    return items.length ? `<section${anchor}><div class="w">${title ? `<h2>${esc(title)}</h2>` : ''}<div class="rail${items.length === 1 ? ' one' : ''}">${items.map(card).join('')}</div>${items.length > 1 ? '<p class="hint">Side mein slide karein <span aria-hidden="true">→</span></p>' : ''}</div></section>` : '';
+  };
+  const cards = (s.collages.enabled && line(s.collages.title, s.collages.items, ' id="albums"')) || '<span id="albums"></span>';
+  const more = (place: Place) => s.sliders.filter((x) => x.enabled && x.place === place).map((x) => line(x.title, x.items)).join('');
   const about = s.hero.enabled ? `<section><div class="w"><div class="pn"><h2>${esc(s.hero.title)}</h2><p>${rich(s.hero.text)}</p></div></div></section>` : '';
   const serv = s.services.enabled && s.services.items.length ? `<section><div class="w"><h2>${esc(s.services.title)}</h2><div class="sv">${s.services.items.map((x) => `<div><i>${icon(x.icon)}</i><div><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div></div>`).join('')}</div></div></section>` : '';
   const steps = s.steps.enabled && s.steps.items.length ? `<section><div class="w"><h2>${esc(s.steps.title)}</h2><ol class="sp">${s.steps.items.map((x, i) => `<li><i aria-hidden="true">${i + 1}</i><div><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div></li>`).join('')}</ol></div></section>` : '';
@@ -41,5 +47,5 @@ export function renderHome(s: Settings) {
 
   const first = slides[0] && uploadBase(slides[0]) ? cutName(s, slides[0]) : '';
   const head = first ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${HERO_W.map((w) => `/img/${w}/${first}.avif ${w}w`).join(', ')}" imagesizes="${HERO_SIZE}" fetchpriority="high">` : '';
-  return page({ s, title: s.brand.pageTitle, desc: s.brand.metaDescription, path: '/', css: homeCss(s), head, cls: bar ? 's' : '', body: `${hero}<main>${cards}${about}${serv}${steps}${faq}${end}</main>${footer(s)}${bar}<script>${clientScript(s)}</script>` });
+  return page({ s, title: s.brand.pageTitle, desc: s.brand.metaDescription, path: '/', css: homeCss(s), head, cls: bar ? 's' : '', body: `${hero}<main>${cards}${more('top')}${about}${serv}${more('mid')}${steps}${faq}${more('end')}${end}</main>${footer(s)}${bar}<script>${clientScript(s)}</script>` });
 }
