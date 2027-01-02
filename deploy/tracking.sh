@@ -72,5 +72,12 @@ systemctl restart "$BOT_SERVICE" || { cp -p "$BOT_DIR/.env.bak-$STAMP" "$BOT_DIR
 sleep 5
 systemctl is-active --quiet "$BOT_SERVICE" || { cp -p "$BOT_DIR/.env.bak-$STAMP" "$BOT_DIR/.env"; systemctl restart "$BOT_SERVICE" || true; echo ">>> Bot chalu nahi hua, purani setting wapas laga di."; exit 1; }
 
+# Payments are confirmed by this separate service; it reads the bot code and settings only when it starts
+PAY_SERVICE="${PAY_SERVICE:-payment-webhook}"
+if systemctl cat "$PAY_SERVICE" >/dev/null 2>&1; then
+  systemctl restart "$PAY_SERVICE" || true; sleep 3
+  systemctl is-active --quiet "$PAY_SERVICE" || { echo ">>> Payment service ($PAY_SERVICE) chalu nahi hui. Dekhein: journalctl -u $PAY_SERVICE -n 30"; exit 1; }
+fi
+
 echo; echo ">>> Tracking jud gayi."
 echo ">>> Ab admin > Meta Pixel me Pixel ID daalein, 'Bot link mein sale tracking code jodo' on karein aur Save dabayein."
