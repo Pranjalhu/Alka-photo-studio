@@ -29,7 +29,7 @@ export function renderHome(s: Settings) {
   // which also fetches them: only after the big front photo is there, so nothing slows that one down.
   const card = (a: Album) => {
     const im = a.images.filter(Boolean);
-    return `<a class="c" ${link('album', a.id, albumUrl(s, a))}>${im.length ? `<div class="cp">${im.map((p, k) => `<div class="i${k ? '' : ' on'}">${pic(p, { widths: ALBUM_W, sizes: '296px', alt: k ? '' : a.title, load: 'later', cut: cutName(s, p, 'p') })}</div>`).join('')}</div>${im.length > 1 ? `<div class="sg" aria-hidden="true">${im.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}` : ''}${a.badge ? `<span class="bg">${esc(a.badge)}</span>` : ''}<div class="tx"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="cta">${esc(s.collages.linkLabel)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div></div></a>`;
+    return `<a class="c" ${link('album', a.id, albumUrl(s, a))}>${im.length ? `<div class="cp">${im.map((p, k) => `<div class="i${k ? '' : ' on'}">${pic(p, { widths: ALBUM_W, sizes: '296px', alt: k ? '' : a.title, load: 'later', cut: cutName(s, p, 't') })}</div>`).join('')}</div>${im.length > 1 ? `<div class="sg" aria-hidden="true">${im.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}` : ''}${a.badge ? `<span class="bg">${esc(a.badge)}</span>` : ''}<div class="tx"><h3>${esc(a.title)}</h3>${a.text ? `<p>${esc(a.text)}</p>` : ''}<div class="cta">${esc(s.collages.linkLabel)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div></div></a>`;
   };
   const line = (title: string, all: Album[], anchor = '') => {
     const items = all.filter((a) => a.title || a.images.some(Boolean));
@@ -46,7 +46,7 @@ export function renderHome(s: Settings) {
   const end = c.enabled ? `<section><div class="w"><div class="end" id="end">${c.photo ? `<div class="im">${pic(c.photo, { widths: [480, 720], sizes: '(max-width:819px) 92vw,540px', pos: face(c.photo, 1.12, 0.42) })}</div>` : ''}<div class="in"><h2>${esc(c.title)}</h2><p>${esc(c.text)}</p>${buttons(btns)}</div></div></div></section>` : '';
   const bar = s.sticky && main ? `<div class="sb" id="sb">${o.enabled && o.price ? `<p><b>${esc(o.price)}</b>se shuru</p>` : ''}<a class="${main.style}" ${link('go', main.id, main.url)}>${esc(main.label)}</a></div>` : '';
 
-  const first = slides[0] && uploadBase(slides[0]) ? uploadBase(slides[0]) : '';
+  const first = slides[0] && uploadBase(slides[0]) ? `${uploadBase(slides[0])}-w` : '';
   const head = first ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${HERO_W.map((w) => `${imgUrl(w, first, 'avif')} ${w}w`).join(', ')}" imagesizes="${HERO_SIZE}" fetchpriority="high">` : '';
   return page({ s, title: s.brand.pageTitle, desc: s.brand.metaDescription, path: '/', css: homeCss(s), head, cls: bar ? 's' : '', body: `${hero}<main>${cards}${more('top')}${about}${serv}${more('mid')}${steps}${faq}${more('end')}${end}</main>${footer(s)}${bar}<script>${clientScript(s)}</script>` });
 }

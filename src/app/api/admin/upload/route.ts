@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   const max = Math.min(Math.max(Number(req.nextUrl.searchParams.get('max')) || 1400, 200), 2000);
   try {
     const { data: buf, info } = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 80e6 }).rotate()
-      .resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true }).webp({ quality: 90 }).toBuffer({ resolveWithObject: true });
+      .resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true }).webp({ quality: 92, smartSubsample: true }).toBuffer({ resolveWithObject: true });
     const name = Date.now().toString(36) + crypto.randomBytes(4).toString('hex') + '.webp';
     atomicWrite(path.join(UPLOAD_DIR, name), buf);
     let focus = null;

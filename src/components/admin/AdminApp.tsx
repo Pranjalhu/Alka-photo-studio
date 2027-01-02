@@ -29,7 +29,7 @@ function Albums({ items, edit, img }: { items: Album[]; edit: (fn: (list: Album[
           <Text label="Description (optional)" area value={c.text} onChange={(v) => edit((l) => { l[i].text = v; })} />
           <UrlField label="Link (khali chhodein to Free Demo wala link khulega)" value={c.url} test onChange={(v) => edit((l) => { l[i].url = v; })} />
           {[0, 1, 2].map((k) => (
-            <ImageField key={k} label={`Photo ${k + 1}${k === 0 ? ' (sabse pehle)' : ''}`} value={c.images[k] || ''} max={1200}
+            <ImageField key={k} label={`Photo ${k + 1}${k === 0 ? ' (sabse pehle)' : ''}`} value={c.images[k] || ''} max={2000}
               onChange={(v) => edit((l) => { const im = l[i].images; while (im.length <= k) im.push(''); im[k] = v; })} {...img} />
           ))}
         </Card>
@@ -218,7 +218,7 @@ export default function AdminApp() {
               <Toggle label="Dikhao" value={s.bottomCta.enabled} onChange={(v) => up((d) => { d.bottomCta.enabled = v; })} />
               <Text label="Heading" value={s.bottomCta.title} onChange={(v) => up((d) => { d.bottomCta.title = v; })} />
               <Text label="Text" area value={s.bottomCta.text} onChange={(v) => up((d) => { d.bottomCta.text = v; })} />
-              <ImageField label="Photo" value={s.bottomCta.photo} max={1200} onChange={(v) => up((d) => { d.bottomCta.photo = v; })} {...img} />
+              <ImageField label="Photo" value={s.bottomCta.photo} max={2000} onChange={(v) => up((d) => { d.bottomCta.photo = v; })} {...img} />
             </Card>
           </>
         )}

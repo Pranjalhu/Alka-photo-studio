@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { DATA_DIR, atomicWrite } from './paths';
+import { DATA_DIR, UPLOAD_DIR, atomicWrite } from './paths';
+import { uploadBase } from './safe';
 import { DEFAULTS } from './defaults';
 import type { Settings, Btn, Album, ButtonStyle, Focus, Place } from './types';
 import { ICONS } from './icon-data';
@@ -20,7 +21,10 @@ const icon = (v: unknown, d: string) => (typeof v === 'string' && (v === '' || I
 const color = (v: unknown, d: string) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d);
 const id = (v: unknown, max: number) => String(v ?? '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, max);
 const email = (v: unknown) => { const e = str(v, '', 254).trim(); return /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i.test(e) ? e : ''; };
-const photos = (v: unknown, d: string[], max: number) => list(v, d, max).map((p) => str(p, '', 1000).trim()).filter(Boolean);
+// A photo that has a sharper version on the disk ("abc.webp" -> "abchd.webp", from seed/) is always replaced by it
+const sharper = (b: string) => (b && fs.existsSync(path.join(UPLOAD_DIR, `${b}hd.webp`)) ? `${b}hd` : '');
+const photo = (v: unknown, d = '') => { const u = str(v, d, 1000).trim(), hd = sharper(uploadBase(u)); return hd ? `/uploads/${hd}.webp` : u; };
+const photos = (v: unknown, d: string[], max: number) => list(v, d, max).map((p) => photo(p)).filter(Boolean);
 function uniq<T extends { id: string }>(items: T[]) {
   const seen = new Set<string>();
   for (const x of items) { let v = x.id || crypto.randomBytes(4).toString('hex'); while (seen.has(v)) v += '-' + crypto.randomBytes(2).toString('hex'); seen.add(v); x.id = v; }
@@ -38,10 +42,16 @@ function focus(v: unknown): Record<string, Focus> {
   return out;
 }
 
+/** The sharper version of a photo starts with the same face position */
+function faces(all: Record<string, Focus>) {
+  for (const k of Object.keys(all)) { const hd = sharper(k); if (hd && !all[hd]) all[hd] = all[k]; }
+  return all;
+}
+
 // An album without its own link opens the Free Demo link (links.ts)
 function album(a0: unknown): Album {
   const a = obj(a0);
-  return { id: id(a.id, 12), title: str(a.title, '', 120), badge: str(a.badge, '', 40), text: str(a.text, '', 300), url: str(a.url, '', 1000).trim(), images: list(a.images, [], 3).map((x) => str(x, '', 1000).trim()) };
+  return { id: id(a.id, 12), title: str(a.title, '', 120), badge: str(a.badge, '', 40), text: str(a.text, '', 300), url: str(a.url, '', 1000).trim(), images: list(a.images, [], 3).map((x) => photo(x)) };
 }
 
 export function normalize(input: unknown): Settings {
@@ -57,12 +67,12 @@ export function normalize(input: unknown): Settings {
     theme: { lime: color(th.lime, D.theme.lime), teal: color(th.teal, D.theme.teal), dark: color(th.dark, D.theme.dark), light: color(th.light, D.theme.light) },
     brand: {
       name: str(br.name, D.brand.name, 80), wordmark: str(br.wordmark, D.brand.wordmark, 24), tagline: str(br.tagline, D.brand.tagline, 40),
-      monogram: str(br.monogram, D.brand.monogram, 2), logo: str(br.logo, '', 1000),
+      monogram: str(br.monogram, D.brand.monogram, 2), logo: photo(br.logo),
       pageTitle: str(br.pageTitle, D.brand.pageTitle, 120), metaDescription: str(br.metaDescription, D.brand.metaDescription, 300),
     },
     offer: { enabled: bool(of.enabled, true), price: str(of.price, D.offer.price, 12), suffix: str(of.suffix, D.offer.suffix, 40), line: str(of.line, D.offer.line, 60) },
     top: { photos: photos(tp.photos, D.top.photos, 9), label: str(tp.label, D.top.label, 40) || D.top.label, cue: str(tp.cue, D.top.cue, 40) },
-    focus: { ...D.focus, ...focus(s.focus) },
+    focus: faces({ ...D.focus, ...focus(s.focus) }),
     buttons: uniq(list(s.buttons, D.buttons, 8).map((b0): Btn => {
       const b = obj(b0);
       return { id: id(b.id, 30), enabled: bool(b.enabled, true), label: str(b.label, 'Button', 40), sub: str(b.sub, '', 60), url: str(b.url, '', 1000).trim(), icon: icon(b.icon, 'fas fa-link'), style: STYLES.includes(b.style as ButtonStyle) ? (b.style as ButtonStyle) : 'light' };
@@ -77,7 +87,7 @@ export function normalize(input: unknown): Settings {
     services: { enabled: bool(sv.enabled, true), title: str(sv.title, D.services.title, 80), items: list(sv.items, D.services.items, 12).map((x0) => { const x = obj(x0); return { icon: icon(x.icon, 'fas fa-star'), title: str(x.title, '', 80), text: str(x.text, '', 300) }; }) },
     steps: { enabled: bool(sp.enabled, true), title: str(sp.title, D.steps.title, 80), items: list(sp.items, D.steps.items, 6).map((x0) => { const x = obj(x0); return { title: str(x.title, '', 80), text: str(x.text, '', 300) }; }) },
     faq: { enabled: bool(fq.enabled, true), title: str(fq.title, D.faq.title, 80), items: list(fq.items, D.faq.items, 12).map((x0) => { const x = obj(x0); return { q: str(x.q, '', 160), a: str(x.a, '', 500) }; }) },
-    bottomCta: { enabled: bool(bc.enabled, true), title: str(bc.title, D.bottomCta.title, 120), text: str(bc.text, D.bottomCta.text, 300), photo: str(bc.photo, D.bottomCta.photo, 1000) },
+    bottomCta: { enabled: bool(bc.enabled, true), title: str(bc.title, D.bottomCta.title, 120), text: str(bc.text, D.bottomCta.text, 300), photo: photo(bc.photo, D.bottomCta.photo) },
     pricing: { min: str(pr.min, D.pricing.min, 12), max: str(pr.max, D.pricing.max, 12) },
     footer: {
       legalName: str(ft.legalName, '', 120), address: str(ft.address, '', 300), phone: str(ft.phone, '', 30), email: email(ft.email),

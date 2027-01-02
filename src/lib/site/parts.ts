@@ -9,7 +9,7 @@ export const icon = (name: string) => { const i = ICONS[name]; return i ? `<svg 
 interface PicOpts { widths: number[]; sizes: string; alt?: string; load?: 'now' | 'soon' | 'lazy' | 'later'; cut?: string; pos?: string }
 // Photo with a small AVIF copy (and WebP for older phones). "later" = only fetched by the script after the page has opened.
 export function pic(src: string, o: PicOpts): string {
-  const base = o.cut || uploadBase(src), alt = esc(o.alt || '');
+  const whole = uploadBase(src), base = o.cut || (whole && whole + '-w'), alt = esc(o.alt || '');
   const how = { now: ' fetchpriority="high"', soon: ' fetchpriority="low"', lazy: ' loading="lazy"', later: '' }[o.load || 'lazy'];
   if (!base) { const u = esc(safeUrl(src)); return u === '#' ? '' : `<img src="${u}" alt="${alt}" decoding="async" loading="${o.load === 'now' ? 'eager' : 'lazy'}">`; }
   const set = (ext: string) => o.widths.map((w) => `${imgUrl(w, base, ext)} ${w}w`).join(', ');
@@ -36,6 +36,6 @@ const SITE = (process.env.SITE_URL || 'https://alkaphotostudio.shop').replace(/\
 export { SITE };
 export function page(o: { s: Settings; title: string; desc: string; path: string; css: string; head?: string; body: string; cls?: string }) {
   const og = o.s.brand.logo || o.s.top.photos[0] || '', b = uploadBase(og);
-  const ogUrl = b ? `${SITE}/img/720/${b}.webp` : safeUrl(og) !== '#' ? safeUrl(og) : '';
+  const ogUrl = b ? `${SITE}/img/720/${b}-w.webp` : safeUrl(og) !== '#' ? safeUrl(og) : '';
   return `<!DOCTYPE html><html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}"><meta name="theme-color" content="${o.s.theme.dark}"><meta name="format-detection" content="telephone=no"><link rel="canonical" href="${SITE}${o.path}"><link rel="preload" href="/f/outfit-1.woff2" as="font" type="font/woff2" crossorigin>${o.head || ''}<style>${o.css}</style><link rel="icon" href="/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:url" content="${SITE}${o.path}">${ogUrl ? `<meta property="og:image" content="${esc(ogUrl)}">` : ''}</head><body${o.cls ? ` class="${o.cls}"` : ''}>${o.body}</body></html>`;
 }
