@@ -19,6 +19,14 @@ cd /opt/alka-photo-studio && sudo bash deploy/update.sh
 
 Naya version start na ho to purana apne aap wapas lag jaata hai. `data/` (settings, photos, stats) kabhi nahi badalta.
 
+## Sale tracking (Meta)
+
+```bash
+cd /opt/alka-photo-studio && sudo bash deploy/tracking.sh
+```
+
+Meta ka token poochta hai aur bot ko is website se jodta hai. Riya ki tracking waise hi rehti hai. Bot ka code pehle naya hona chahiye.
+
 ## Admin
 
 `https://alkaphotostudio.shop/admin` : bot ka link (ek baar mein sab jagah), buttons, photos, albums, text, contact details, Meta Pixel ID, rang, password, live visitors aur stats. Save karte hi site par live.
