@@ -141,7 +141,7 @@ export default function AdminApp() {
             ))}
             <Btn onClick={() => up((d) => { d.buttons.push({ id: 'btn' + rid(), enabled: true, label: 'New button', sub: '', url: 'https://', icon: 'fas fa-link', style: 'light' }); })}>＋ Naya button jodo</Btn>
             <div className="h-4" />
-            <Card title="Neeche chipki patti (₹9 se shuru + Join Now)">
+            <Card title="Neeche chipki patti (₹11 se shuru + Join Now)">
               <Toggle label="Dikhao" value={s.sticky} onChange={(v) => up((d) => { d.sticky = v; })} />
             </Card>
           </>
@@ -204,7 +204,7 @@ export default function AdminApp() {
           <>
             <Card title="₹ Price (pehli screen par bada price)">
               <Toggle label="Dikhao" value={s.offer.enabled} onChange={(v) => up((d) => { d.offer.enabled = v; })} />
-              <Text label="Bada price (jaise ₹9)" value={s.offer.price} onChange={(v) => up((d) => { d.offer.price = v; })} />
+              <Text label="Bada price (jaise ₹11)" value={s.offer.price} onChange={(v) => up((d) => { d.offer.price = v; })} />
               <Text label="Price ke baad (jaise se plans shuru)" value={s.offer.suffix} onChange={(v) => up((d) => { d.offer.suffix = v; })} />
               <Text label="Uske neeche ki line" value={s.offer.line} onChange={(v) => up((d) => { d.offer.line = v; })} />
               <Hint>Yahan wahi price likhein jo bot mein sach mein ho, warna Meta ad rok sakta hai.</Hint>

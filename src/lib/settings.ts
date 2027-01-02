@@ -98,10 +98,25 @@ export function normalize(input: unknown): Settings {
   };
 }
 
+// Jan 2027: albums now start at ₹11. Changes ₹9 to ₹11 in the saved texts once (₹99, ₹199 and ₹9.50 stay), then never again,
+// so any price typed in the admin panel later is kept as it is.
+const PRICE_DONE = path.join(DATA_DIR, 'price-11.done');
+function newPrice(file: string): string {
+  const text = fs.readFileSync(file, 'utf8');
+  if (fs.existsSync(PRICE_DONE)) return text;
+  const next = text.replace(/₹(\s?)9(?![\d]|[.,]\d)/g, (_, gap: string) => `₹${gap}11`);
+  JSON.parse(next); // never write a damaged file
+  try {
+    atomicWrite(path.join(DATA_DIR, 'settings.before-price-11.json'), text);
+    atomicWrite(FILE, next); atomicWrite(BACKUP, next); atomicWrite(PRICE_DONE, 'done');
+  } catch (e) { console.error('price change not saved', (e as Error).message); }
+  return next;
+}
+
 // If settings.json is ever damaged (disk full, power cut), the last good copy is used instead of the defaults.
 function load(): Settings {
   for (const f of [FILE, BACKUP]) {
-    try { return normalize(JSON.parse(fs.readFileSync(f, 'utf8'))); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error('settings: cannot read', path.basename(f)); }
+    try { return normalize(JSON.parse(newPrice(f))); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error('settings: cannot read', path.basename(f)); }
   }
   return normalize(DEFAULTS);
 }

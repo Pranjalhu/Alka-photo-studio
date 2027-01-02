@@ -10,7 +10,7 @@ export const DEFAULTS: Settings = {
     pageTitle: 'Alka Photo Studio | Photo & Video Albums',
     metaDescription: 'Photos aur short clips ke albums, apni reels edit karne ke liye. Telegram par kharidein, lifetime access.',
   },
-  offer: { enabled: true, price: '₹9', suffix: 'se plans shuru', line: 'Ek baar payment, lifetime access' },
+  offer: { enabled: true, price: '₹11', suffix: 'se plans shuru', line: 'Ek baar payment, lifetime access' },
   top: { photos: [P('green1'), P('black1'), P('mustard1'), P('hills1')], label: 'Photo & Video Albums', cue: 'Albums neeche hain' },
   // Face positions of the starting photos. New uploads get theirs automatically (face.ts).
   focus: {
@@ -31,7 +31,7 @@ export const DEFAULTS: Settings = {
     ],
   },
   sliders: [],
-  hero: { enabled: true, title: 'Ek baar kharido, lifetime access', text: 'Hamare shoot kiye hue photos aur short clips ke albums. Inhe apni reels edit karne mein use karein. *Plans ₹9 se ₹199 tak,* saare plans aur prices Telegram bot mein.' },
+  hero: { enabled: true, title: 'Ek baar kharido, lifetime access', text: 'Hamare shoot kiye hue photos aur short clips ke albums. Inhe apni reels edit karne mein use karein. *Plans ₹11 se ₹199 tak,* saare plans aur prices Telegram bot mein.' },
   services: {
     enabled: true, title: 'Album mein kya milta hai',
     items: [
@@ -59,7 +59,7 @@ export const DEFAULTS: Settings = {
     ],
   },
   bottomCta: { enabled: true, title: 'Albums Telegram par paayein', text: 'Bot mein saare plans aur prices hain. Payment ke baad album wahi bhej deta hai.', photo: P('black1') },
-  pricing: { min: '₹9', max: '₹199' },
+  pricing: { min: '₹11', max: '₹199' },
   footer: {
     legalName: '', address: '', phone: '', email: '', supportUrl: '', grievanceName: '', grievanceContact: '',
     supportHours: 'Every day, 10:00 AM to 9:00 PM (India time)',
